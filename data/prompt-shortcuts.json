@@ -1682,5 +1682,29 @@
       "資料作成"
     ],
     "shortContent": "ページ内およびページ間の関係性をよりわかりやすく強調してパキッとさせて。文章にも接続詞を積極的に使って。"
+  },
+  {
+    "key": "すらさい",
+    "title": "HTMLスライドをSlide Libraryに登録・更新",
+    "kind": "prompt",
+    "category": "制作",
+    "summary": "作成したHTMLスライドを非公開ライブラリに登録し、既存資料は永続IDを維持して更新する。",
+    "content": "GitHub連携で、今回作成したHTMLスライドをprivate-myessaysのSlide Libraryに登録して。既存資料の場合は永続IDを維持して更新し、カタログ・ページ単位検索・目次にも反映して。",
+    "order": 95,
+    "intent": "作る",
+    "role": "出力指定",
+    "keywords": [
+      "すらさい",
+      "GitHub",
+      "HTML",
+      "スライド",
+      "Slide Library",
+      "private-myessays",
+      "永続ID",
+      "カタログ",
+      "検索",
+      "目次"
+    ],
+    "shortContent": "HTMLスライドをprivate-myessaysのSlide Libraryに登録。既存IDを維持し、索引・検索・目次も更新して。"
   }
 ]
