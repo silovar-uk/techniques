@@ -1706,5 +1706,27 @@
       "目次"
     ],
     "shortContent": "HTMLスライドをprivate-myessaysのSlide Libraryに登録。既存IDを維持し、索引・検索・目次も更新して。"
+  },
+  {
+    "key": "すらろべ",
+    "title": "スラロブ｜スライド論理文法最新版を適用",
+    "kind": "prompt",
+    "category": "考え方",
+    "summary": "GitHub連携でスラロブの原典を全文取得し、その論理文法に従って構造化する。",
+    "content": "GitHub連携でprivate-myessays内の「スラロブ｜スライド論理文法」最新版を全文取得し、それに従って構造化して。",
+    "order": 96,
+    "intent": "考える",
+    "role": "主指示",
+    "keywords": [
+      "すらろべ",
+      "スラロブ",
+      "GitHub",
+      "スライド論理文法",
+      "構造化",
+      "論証",
+      "空パッケージ",
+      "private-myessays"
+    ],
+    "shortContent": "GitHub連携でprivate-myessaysのスラロブ最新版を全文取得し、準拠して構造化して。"
   }
 ]
