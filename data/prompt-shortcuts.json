@@ -1728,5 +1728,24 @@
       "private-myessays"
     ],
     "shortContent": "GitHub連携でprivate-myessaysのスラロブ最新版を全文取得し、準拠して構造化して。"
+  },
+  {
+    "key": "えむなし",
+    "title": "Markdownファイルで出力（MDブロックなし）",
+    "kind": "prompt",
+    "category": "制作",
+    "summary": "チャット内のMarkdownコードブロックではなく、ダウンロード可能なMDファイルとして出力する。",
+    "content": "まずはMDファイルにして。MDブロックでは出さないで。",
+    "order": 97,
+    "intent": "作る",
+    "role": "出力指定",
+    "keywords": [
+      "えむなし",
+      "MDファイル",
+      "MDブロック",
+      "Markdown",
+      "ファイル出力"
+    ],
+    "shortContent": "まずはMDファイルにして。MDブロックでは出さないで。"
   }
 ]
