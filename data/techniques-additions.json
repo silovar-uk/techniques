@@ -189,5 +189,178 @@
       "level": "VERIFIED",
       "note": "今回の実務事例で段落インデントが原因と確認。修正操作とEEの機能は公式資料を参照。インデントが入った元の操作やEEの関与は未特定であり、再現テストを提案している。"
     }
+  },
+  {
+    "id": "windows-maximize-screen-workspace",
+    "number": "T-029",
+    "title": "Windowsでタスクバーを隠し、画面の作業領域を最大化する",
+    "summary": "タスクバーの自動非表示とアプリの全画面表示は別機能。非表示・分割・切替・固定の4種類を使い分け、限られた画面を作業に合わせて設計する。",
+    "category": "PC・スマホ",
+    "tags": [
+      "Windows",
+      "Windows 11",
+      "タスクバー",
+      "非表示",
+      "ショートカット",
+      "F11",
+      "全画面",
+      "画面分割",
+      "仮想デスクトップ",
+      "PowerToys",
+      "FancyZones",
+      "Excel",
+      "PowerPoint",
+      "Edge"
+    ],
+    "updated": "2026-12-05",
+    "quickAnswer": "タスクバーだけを隠す：Win + R → ms-settings:taskbar → Enter → タスクバーの動作 → タスクバーを自動的に隠す。画面端にポインターを移動すると再表示。Edgeなど対応アプリを一時的に全画面にするなら F11（再押下で解除）。Windows標準のタスクバー専用表示・非表示トグルのショートカットは公式一覧では確認できない。",
+    "steps": [
+      "守｜画面を占有しているものを区別する。OSのタスクバー、アプリのタイトルバーやリボン・タブ、サイドバーは別のUIであり、隠し方も異なる。",
+      "守｜Windows 11でタスクバーを自動非表示にする。Win + R → ms-settings:taskbar → Enter → タスクバーの動作 → タスクバーを自動的に隠す。元に戻すには同じ設定のチェックを外す。",
+      "守｜アプリ内の操作領域を減らす。EdgeのF11で全画面、Ctrl + Shift + Bでお気に入りバーを切り替える。対応するOfficeアプリではCtrl + F1でリボンを折り畳む／復元する。",
+      "破｜作業領域の効果を見積もる。縦1080pxの画面で48pxを占めるタスクバーだけを隠す仮定なら、作業可能な高さは1032pxから1080pxへ約4.7%増加する。他のUIや表示倍率は考慮しない。縦解像度が低いほど同じ高さを取り戻す相対効果は大きい。",
+      "離｜画面の使い方を4種類に分ける。非表示＝不要なUIを隠す、分割＝複数のアプリを並べる、切替＝作業単位でデスクトップを移動する、固定＝必要な参照ウィンドウを前面に置く。",
+      "離｜リサーチ時はWin + Zで資料とメモを並べ、資料作成時はWin + ↑で最大化する。作業が異なる場合はWin + Ctrl + Dで仮想デスクトップを作り、Win + Ctrl + ← / →で切り替える。",
+      "離｜さらに細かい配置が必要ならMicrosoft PowerToysのFancyZones、参照ウィンドウを手前に置くならAlways On Topを利用する。会社PCではインストール権限や社内ルールを確認する。"
+    ],
+    "commands": [
+      {
+        "label": "タスクバー設定を直接開く",
+        "code": "ms-settings:taskbar",
+        "note": "Win + Rで開いた実行ダイアログに貼り付けてEnter。自動非表示は設定画面で切り替える。"
+      },
+      {
+        "label": "全画面表示",
+        "code": "F11",
+        "note": "Edgeなど対応アプリ。もう一度押すと解除。"
+      },
+      {
+        "label": "タスクバーにフォーカス",
+        "code": "Win + T",
+        "note": "タスクバーのアプリをキーボードで選ぶ。表示・非表示のトグルではない。"
+      },
+      {
+        "label": "リボン折り畳み",
+        "code": "Ctrl + F1",
+        "note": "対応するOfficeアプリ。"
+      },
+      {
+        "label": "お気に入りバー切替",
+        "code": "Ctrl + Shift + B",
+        "note": "Microsoft Edge。"
+      },
+      {
+        "label": "ウィンドウ最大化",
+        "code": "Win + ↑",
+        "note": "全画面表示とは異なり、通常はアプリの操作領域を残す。"
+      },
+      {
+        "label": "左右に分割",
+        "code": "Win + ← / →",
+        "note": "ウィンドウを左右にスナップ。"
+      },
+      {
+        "label": "スナップレイアウト",
+        "code": "Win + Z",
+        "note": "Windows 11。"
+      },
+      {
+        "label": "アプリ切替",
+        "code": "Alt + Tab",
+        "note": "開いているウィンドウを切り替える。"
+      },
+      {
+        "label": "タスクビュー",
+        "code": "Win + Tab",
+        "note": "ウィンドウと仮想デスクトップの一覧。"
+      },
+      {
+        "label": "仮想デスクトップ作成",
+        "code": "Win + Ctrl + D",
+        "note": "新しい作業空間を作る。"
+      },
+      {
+        "label": "仮想デスクトップ切替",
+        "code": "Win + Ctrl + ← / →",
+        "note": "隣のデスクトップに移動。"
+      },
+      {
+        "label": "仮想デスクトップ終了",
+        "code": "Win + Ctrl + F4",
+        "note": "現在の仮想デスクトップを閉じる。"
+      },
+      {
+        "label": "常時最前面",
+        "code": "Win + Ctrl + T",
+        "note": "PowerToys Always On Topを導入・有効化した場合の既定値。"
+      }
+    ],
+    "explanation": [
+      {
+        "term": "タスクバー（Taskbar）",
+        "text": "アプリ起動・切替・通知・時計などを扱うOSの操作領域。自動非表示は必要時に呼び出す方式で、機能を削除するわけではない。"
+      },
+      {
+        "term": "全画面表示（Full screen）と最大化（Maximize）",
+        "text": "全画面表示は対応アプリが画面を広く使う表示モード。最大化は通常のウィンドウを作業領域いっぱいに広げる操作。F11は全アプリ共通ではない。"
+      },
+      {
+        "term": "スナップ（Snap）",
+        "text": "ウィンドウを画面の所定位置に整列させる機能。複数資料の比較や転記に向く。"
+      },
+      {
+        "term": "仮想デスクトップ（Virtual desktop）",
+        "text": "物理モニターを増やさずにウィンドウのグループを分ける仕組み。プロジェクトや作業目的ごとに整理できる。"
+      },
+      {
+        "term": "PowerToys",
+        "text": "MicrosoftのWindows拡張ユーティリティ。FancyZonesはカスタム分割、Always On Topはウィンドウの最前面固定に使える。"
+      },
+      {
+        "term": "作業領域の増加率",
+        "text": "回復する高さ÷非表示前の作業可能高さ。表示面積の改善を試算する指標であり、生産性の実測値ではない。"
+      }
+    ],
+    "tips": [
+      "操作領域は必要なときだけ呼び出し、作業領域はできるだけ広く保つ。",
+      "F11が効かない場合はアプリの対応状況とFnキー設定を確認する。",
+      "タスクバーだけを隠したいならF11ではなく自動非表示設定を使う。",
+      "一つの資料に集中するなら非表示・最大化、比較や転記なら分割、異なる案件を扱うなら仮想デスクトップを優先する。",
+      "自動非表示で通知や時計を見落としやすくなる場合は、常時表示に戻すなど使い分ける。"
+    ],
+    "sources": [
+      {
+        "label": "Microsoft — Windowsでタスクバーをカスタマイズする",
+        "url": "https://support.microsoft.com/ja-jp/windows/experience/personalization/customize-the-taskbar-in-windows"
+      },
+      {
+        "label": "Microsoft Learn — Windowsの設定を起動する",
+        "url": "https://learn.microsoft.com/ja-jp/windows/apps/develop/launch/launch-settings"
+      },
+      {
+        "label": "Microsoft — Windowsのキーボードショートカット",
+        "url": "https://support.microsoft.com/ja-jp/accessibility/windows/keyboard-shortcuts-in-windows"
+      },
+      {
+        "label": "Microsoft — Edgeのキーボードショートカット",
+        "url": "https://support.microsoft.com/ja-jp/edge/keyboard-shortcuts-in-microsoft-edge"
+      },
+      {
+        "label": "Microsoft — キーボードでリボンを操作する",
+        "url": "https://support.microsoft.com/ja-jp/accessibility/windows/use-the-keyboard-to-work-with-the-ribbon"
+      },
+      {
+        "label": "Microsoft Learn — FancyZones",
+        "url": "https://learn.microsoft.com/ja-jp/windows/powertoys/fancyzones"
+      },
+      {
+        "label": "Microsoft Learn — Always On Top",
+        "url": "https://learn.microsoft.com/ja-jp/windows/powertoys/always-on-top"
+      }
+    ],
+    "evidence": {
+      "level": "VERIFIED",
+      "note": "操作と設定URIはMicrosoft公式資料を確認。守破離の分類と作業別の使い分けは実践上の提案。画面領域の数値は仮定に基づく試算であり、実機動作や生産性向上は未計測。"
+    }
   }
 ]
