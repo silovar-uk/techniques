@@ -2077,5 +2077,24 @@
     ],
     "shortContent": "https://silovar-uk.github.io/techniques/ の「かくこあ」の原文を取得し厳守して。",
     "sourceUrl": "https://x.com/makeai_ceo/status/2138056705665859584?RO=TLZuCtA8BJHXKGWJSzw&s=46"
+  },
+  {
+    "key": "のしどう",
+    "title": "動画と概要のNotion保存",
+    "kind": "prompt",
+    "category": "仕事",
+    "summary": "Notionの「動画」に新規ページを作成し、概要と動画を保存する。",
+    "content": "Notionの「動画」に新規ページを作り、概要と動画を保存して。",
+    "order": 112,
+    "intent": "整理する",
+    "role": "主指示",
+    "keywords": [
+      "のしどう",
+      "Notion",
+      "動画",
+      "概要",
+      "保存"
+    ],
+    "shortContent": "Notionの「動画」に新規ページを作り、概要と動画を保存して。"
   }
 ]
