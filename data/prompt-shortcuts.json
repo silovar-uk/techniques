@@ -2096,5 +2096,41 @@
       "保存"
     ],
     "shortContent": "Notionの「動画」に新規ページを作り、概要と動画を保存して。"
+  },
+  {
+    "key": "どがつる",
+    "title": "動画制作ツール13選｜用途別の選定と制作工程",
+    "kind": "prompt",
+    "category": "制作",
+    "summary": "動画生成・アニメーション、3D映像、動画編集、音声・BGMの13ツールを目的別に使い分ける。",
+    "content": "以下の動画制作ツール13種を参照し、動画の目的・求める品質・納期・実行環境に応じて、適切なツールや組み合わせを選定し、選定理由と具体的な制作工程を示して。利用可能性・必要な機材・ライセンス・権利や本人の同意（音声クローン等）も確認し、利用できない場合は代替手段を示して。全ツールを無理に使用する必要はない。\n\n■ 動画生成・アニメーション\n\n1. HyperFrames\nHTMLからMP4動画を生成。プロ仕様のモーションやエフェクトも実装可能。\nhttps://github.com/heygen-com/hyperframes\n\n2. Manim\n複雑な情報をアニメーションで可視化。解説動画や図解コンテンツに最適。\nhttps://github.com/ManimCommunity/manim\n\n3. MoviePy\nPythonで動画編集を自動化。カット、合成、テロップ挿入まで対応。\nhttps://github.com/Zulko/moviepy\n\n━━━━━━━━━━━━━━\n\n■ 3D映像・映画級エフェクト\n\n4. ComfyUI\nAI動画生成の工程を自由に組み合わせて、オリジナルの制作環境を構築。\nhttps://github.com/Comfy-Org/ComfyUI\n\n5. Three.js\n立体的な空間演出やダイナミックなカメラワークを実現。\nhttps://github.com/mrdoob/three.js\n\n6. Blender MCP\n自然言語でBlenderを操作。3Dモデルの作成からシーン構築までAIに任せられる。\nhttps://github.com/ahujasid/mcp-for-blender\n\n7. Wan2.2\nAlibabaが公開した高品質なAI動画生成モデル。リアルな映像表現に強い。\nhttps://github.com/Wan-Video/Wan2.2\n\n━━━━━━━━━━━━━━\n\n■ 動画編集・自動処理\n\n8. OpenCut\nブラウザ上で使えるオープンソースの動画編集ツール。CapCutの代替候補。\nhttps://github.com/OpenCut-app/editor\n\n9. FFmpeg\n動画変換、音声抽出、字幕挿入、合成など、動画編集の自動化に欠かせない。\nhttps://github.com/FFmpeg/FFmpeg\n\n10. LosslessCut\n画質を落とさずに高速カット。長尺動画の切り抜きにも便利。\nhttps://github.com/mifi/lossless-cut\n\n━━━━━━━━━━━━━━\n\n■ 音声クローン・ナレーション・BGM\n\n11. Fish Speech\n人間らしい自然な読み上げと高精度な音声クローンを実現。\nhttps://github.com/fishaudio/fish-speech\n\n12. Chatterbox\n感情表現までコントロールできるAI音声生成。ナレーションの機械感を軽減。\nhttps://github.com/resemble-ai/chatterbox\n\n13. AudioCraft\nMetaが公開した音楽・効果音生成ツール。映像に合わせたBGMも作れる。\nhttps://github.com/facebookresearch/audiocraft",
+    "order": 113,
+    "intent": "作る",
+    "role": "主指示",
+    "keywords": [
+      "どがつる",
+      "動画",
+      "動画制作",
+      "動画生成",
+      "アニメーション",
+      "3D",
+      "動画編集",
+      "ナレーション",
+      "BGM",
+      "HyperFrames",
+      "Manim",
+      "MoviePy",
+      "ComfyUI",
+      "Three.js",
+      "Blender MCP",
+      "Wan2.2",
+      "OpenCut",
+      "FFmpeg",
+      "LosslessCut",
+      "Fish Speech",
+      "Chatterbox",
+      "AudioCraft"
+    ],
+    "shortContent": "https://silovar-uk.github.io/techniques/ の「どがつる」原文を取得し、活用して。"
   }
 ]
