@@ -2132,5 +2132,26 @@
       "AudioCraft"
     ],
     "shortContent": "https://silovar-uk.github.io/techniques/ の「どがつる」原文を取得し、活用して。"
+  },
+  {
+    "key": "てくぺ",
+    "title": "テクニックページに追加",
+    "kind": "prompt",
+    "category": "仕事",
+    "summary": "指定した内容をテクニックページの合言葉一覧に登録する。",
+    "content": "今回の内容をhttps://silovar-uk.github.io/techniques/?utm_source=chatgpt.com#/prompt-transforms/shortcuts の合言葉一覧に追加して。",
+    "order": 114,
+    "intent": "整理する",
+    "role": "主指示",
+    "keywords": [
+      "てくぺ",
+      "テクニックページ",
+      "合言葉",
+      "ショートカット",
+      "プロンプト",
+      "追加",
+      "登録"
+    ],
+    "shortContent": "https://silovar-uk.github.io/techniques/ の合言葉一覧に追加して。"
   }
 ]
