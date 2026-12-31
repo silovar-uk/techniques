@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>確認事項｜せんえち</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#222;background:white;font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+main,footer div{max-width:680px;margin:auto;padding:16px}main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:8px 0 0}h2{font-size:18px;margin:0 0 4px}p{margin:4px 0 12px}
+small,.hint,output{font-size:13px;color:#555}section{border-top:1px solid #ddd;padding:22px 0}
+progress{display:block;width:100%;height:6px;accent-color:#000066;margin:8px 0 18px}
+button,textarea,label{font:inherit;border:1px solid #ddd;border-radius:8px;background:white;color:inherit;padding:10px 12px}
+button,label{cursor:pointer;min-height:48px}button{color:#000066;font-weight:600}button:disabled{color:#777;cursor:default}
+label{display:flex;gap:10px;align-items:center;margin:8px 0}label:has(:checked){border-color:#000066;background:#f1f3ff}
+input{accent-color:#000066;width:18px;height:18px;margin:0;flex:none}
+strong,summary,b{color:#000066}strong{font-size:13px;white-space:nowrap}summary{cursor:pointer}
+textarea{display:block;width:100%;resize:vertical;margin:6px 0;line-height:1.5}
+footer{position:fixed;bottom:0;width:100%;background:white;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom)}
+footer div{display:flex;gap:8px;flex-wrap:wrap;padding-block:10px}output{width:100%}output:empty{display:none}
+#copy{flex:1;background:#000066;color:white;border-color:#000066}
+dialog{border:1px solid #ddd;border-radius:12px;max-width:92%}dialog::backdrop{background:#0005}
+</style>
+<main>
+<h1>確認事項</h1><p id="goal"></p>
+<small id="count"></small><progress aria-label="回答進捗"></progress>
+<button id="apply">未回答をすべておすすめにする</button>
+<p class="hint">選択せず、自由記述だけでも回答できます。</p>
+<div id="list"></div>
+<section><h2>全体への補足</h2><textarea id="extra" rows="2" aria-label="全体への補足" placeholder="ほかに伝えたいこと（任意）"></textarea></section>
+<details><summary>コピー内容を確認</summary><textarea readonly rows="10" aria-label="コピー内容" id="result"></textarea></details>
+</main>
+<footer><div><output role="status"></output><button id="reset">リセット</button><button id="copy">回答を一括コピー</button></div></footer>
+<dialog><form method="dialog"><p>すべての回答と補足を消しますか？</p><button value="cancel">戻る</button> <button value="clear">すべて消す</button></form></dialog>
+<script type="application/json" id="questions">
+{
+  "goal":"サンプル｜企画会議で使う資料の方向性を決めます。",
+  "items":[
+    {"id":"q1","title":"会議で決めたいことは？","type":"single","options":[{"id":"A","text":"企画の方向性","recommended":true,"reason":"最初に方針を絞ると、次の調査範囲が決まります。"},{"id":"B","text":"予算の上限"},{"id":"C","text":"担当者と期限"}]},
+    {"id":"q2","title":"どの情報を載せる？","type":"multiple","hint":"必要なものをすべて選んでください。","options":[{"id":"A","text":"対象者と課題","recommended":true,"reason":"各案を比べる基準になります。"},{"id":"B","text":"施策ごとの費用"},{"id":"C","text":"過去の実績"}]},
+    {"id":"q3","title":"外せない条件はある？","type":"text","hint":"例　説明は5分以内、資料は3枚まで"}
+  ]
+}
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const data=JSON.parse($('#questions').textContent);
+$('#goal').textContent=data.goal;
+function add(parent,tag,text=''){
+ const el=document.createElement(tag);
+ el.textContent=text;parent.append(el);return el;
+}
+const rows=data.items.map((q,i)=>{
+ const box=add($('#list'),'section'), title='Q'+(i+1)+'　'+q.title;
+ add(box,'h2',title).id='title'+i;
+ box.setAttribute('role','group');box.setAttribute('aria-labelledby','title'+i);
+ add(box,'small',({single:'単一選択',multiple:'複数選択可',text:'自由記述'})[q.type]);
+ if(q.hint)add(box,'p',q.hint).className='hint';
+ const opts=(q.options||[]).map(o=>{
+  const label=add(box,'label'),input=add(label,'input');
+  input.type=q.type==='single'?'radio':'checkbox';input.name='q'+i;
+  const name=o.id+'　'+o.text, span=add(label,'span',name);
+  if(o.recommended){
+   add(span,'strong',' ★おすすめ');
+   if(o.reason){add(span,'br');add(span,'small',o.reason)}
+  }
+  return {input,name,rec:o.recommended};
+ });
+ const note=add(box,'textarea');note.rows=2;
+ note.placeholder=opts.length?'自由記述・補足（任意）':'自由に入力してください';
+ note.setAttribute('aria-label',title+' 自由記述');
+ return {title,opts,note};
+});
+function answered(r){return r.note.value.trim()||r.opts.some(o=>o.input.checked)}
+function update(){
+ const n=rows.filter(answered).length;
+ $('output').textContent='';
+ $('#count').textContent='回答済み '+n+' / '+rows.length;
+ $('progress').max=rows.length;$('progress').value=n;
+ $('#apply').disabled=!rows.some(r=>!answered(r)&&r.opts.some(o=>o.rec));
+ $('#result').value=rows.map(r=>{
+  const a=r.opts.filter(o=>o.input.checked).map(o=>o.name).join('、'),note=r.note.value.trim();
+  return r.title+'\n回答：'+(a||note||'未回答')+(a&&note?'\n補足：'+note:'');
+ }).join('\n\n')+($('#extra').value.trim()?'\n\n全体への補足：'+$('#extra').value.trim():'');
+}
+$('main').oninput=e=>{
+ const t=e.target;
+ if(t.tagName==='TEXTAREA'){t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
+ update();
+};
+$('#apply').onclick=()=>{
+ for(const r of rows)if(!answered(r))for(const o of r.opts)if(o.rec)o.input.checked=true;
+ update();
+};
+$('#reset').onclick=()=>{$('dialog').returnValue='';$('dialog').showModal()};
+$('dialog').onclose=()=>{
+ if($('dialog').returnValue!=='clear')return;
+ document.querySelectorAll('input').forEach(t=>t.checked=false);
+ document.querySelectorAll('textarea').forEach(t=>{t.value='';t.style.height=''});
+ $('details').open=false;update();
+};
+$('#copy').onclick=async()=>{
+ const t=$('#result');
+ try{await navigator.clipboard.writeText(t.value);$('output').textContent='コピーしました'}
+ catch{
+  $('details').open=true;t.focus();t.select();t.setSelectionRange(0,t.value.length);
+  t.scrollIntoView({block:'center'});$('output').textContent='選択した文章を手動でコピーしてください';
+ }
+};
+update();
+</script></html>

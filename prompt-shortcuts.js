@@ -425,7 +425,8 @@
       '<header class="ps-v2-hero"><p class="pt-eyebrow">SHORTCUT / '+html(item.key)+'</p><h1 id="psDetailTitle" tabindex="-1">'+html(item.title)+'</h1><p>'+html(item.summary)+'</p></header>'+
       '<section class="ps-v2-full"><div class="ps-v2-listhead"><h2>登録内容（原文）</h2><span>'+html(item.key)+'</span></div>'+
       '<pre id="psFullText" tabindex="0">'+html(isLink?item.url:item.content)+'</pre>'+
-      shortVersion(item)+'<div class="ps-detail-actions">'+(isLink?'<a class="pt-primary ps-v2-link-button" href="'+html(item.url)+'" target="_blank" rel="noopener noreferrer">サイトを開く ↗</a>':
+      shortVersion(item)+'<div class="ps-detail-actions">'+
+      (item.key==='せんえち'?'<a href="sen.html" target="_blank" rel="noopener">サンプルを試す ↗</a><a href="sen.html" download="sen.html">共通HTMLを保存</a>':'')+(isLink?'<a class="pt-primary ps-v2-link-button" href="'+html(item.url)+'" target="_blank" rel="noopener noreferrer">サイトを開く ↗</a>':
       '<button type="button" class="pt-primary" id="psCopyOriginal">原文をコピー ↗</button>')+
       '<button type="button" class="pt-secondary" id="psCopyUrl">この項目のURLをコピー</button></div></section></article>';
     $('#psCopyOriginal')?.addEventListener('click',event=>copy(item.content,event.currentTarget,'原文'));

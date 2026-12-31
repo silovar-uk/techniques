@@ -2153,5 +2153,26 @@
       "登録"
     ],
     "shortContent": "https://silovar-uk.github.io/techniques/ の合言葉一覧に追加して。"
+  },
+  {
+    "key": "せんえち",
+    "title": "選択式HTML確認フォーム",
+    "kind": "prompt",
+    "category": "仕事",
+    "summary": "確認事項をスマホで選び、自由記述とまとめてコピーできるフォームにする。",
+    "content": "https://silovar-uk.github.io/techniques/sen.html のHTML原本を取得し、script#questions のJSONだけを今回の確認事項に差し替えて。取得できなければその旨を伝えて原本の添付を求める。画面構造・CSS・動作は固定。goalに今回決めることを1文で記載し、itemsには未決で成果物に影響する質問だけを重要順に並べる。1問1論点でid、title、type（single／multiple／text）、必要ならhintに具体例を設定。選択式ではoptionsに2〜4案を置き、各案にid（Aから順番）、text、推奨1案にrecommended:trueと短いreasonを付ける。必要ならおまかせ・保留を含める。自由記述式はoptionsなし。JSON内の半角の小なり記号はUnicodeエスケープする。初期未選択、自由記述、未回答のみ推奨適用、回答確認、一括コピーと失敗時の手動コピー、確認付きリセット、スマホ表示を検証し、操作できるプレビューとダウンロード用の単一HTMLを両方提供して。",
+    "order": 115,
+    "intent": "作る",
+    "role": "出力指定",
+    "keywords": [
+      "せんえち",
+      "確認事項",
+      "選択肢",
+      "アンケート",
+      "自由記述",
+      "HTML",
+      "フォーム"
+    ],
+    "shortContent": "https://silovar-uk.github.io/techniques/ の「せんえち」原文を取得し実行して。"
   }
 ]
