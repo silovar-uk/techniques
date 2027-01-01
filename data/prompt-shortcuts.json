@@ -2174,5 +2174,16 @@
       "フォーム"
     ],
     "shortContent": "https://silovar-uk.github.io/techniques/ の「せんえち」原文を取得し実行して。"
+  },
+  {
+    "key": "くいりん",
+    "title": "QuickLinksを開く",
+    "kind": "link",
+    "category": "リンク",
+    "summary": "クイックリンクスへすぐ移動する。",
+    "url": "https://silovar-uk.github.io/quicklinks/",
+    "order": 116,
+    "intent": "リンク",
+    "role": "リンク"
   }
 ]
