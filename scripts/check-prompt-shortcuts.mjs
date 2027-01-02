@@ -6,10 +6,11 @@ const data=JSON.parse(readFileSync(new URL('../data/prompt-shortcuts.json',impor
 const script=readFileSync(new URL('../prompt-shortcuts.js',import.meta.url),'utf8');
 const marker='window.PromptShortcuts={render,onSlash,onEscape};';
 assert.ok(script.includes(marker),'Missing shortcut public interface');
-const instrumented=script.replace(marker,marker+'\nwindow.__shortcutTest={state,score,results,aliases,combined,warnings,RECIPES,currentPath,eligibleDiscoveryItems,drawDiscovery,buildDiscoveryContent};');
+const instrumented=script.replace(marker,marker+'\nwindow.__shortcutTest={state,score,results,aliases,combined,warnings,RECIPES,currentPath,eligibleDiscoveryItems,drawDiscovery,buildDiscoveryContent,quiz,quizPool,scopedPool,question,rate,rating,readRatings};');
+const saved=new Map();
 const env={
   window:{},location:{hash:'#/prompt-transforms/shortcuts'},
-  localStorage:{getItem:()=>null,setItem:()=>{}},
+  localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},
   console
 };
 vm.runInNewContext(instrumented,env,{filename:'prompt-shortcuts.js'});
@@ -74,3 +75,50 @@ assert.equal(t.currentPath(),'','List route');
 env.location.hash='#/prompt-transforms/shortcuts/'+encodeURIComponent('せいぷろ');
 assert.equal(t.currentPath(),'せいぷろ','Detail route');
 console.log('✓ Shortcut UI smoke tests: search, classification, composition, warning, recipe, routes, nonrepeating discovery');
+
+// Each direction must present a complete card, with the answer hidden until flipped.
+const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+for(const mode of ['use','key','text']){
+  t.quiz.mode=mode;
+  t.state.discoveryDeck=[];
+  const pool=t.quizPool();
+  assert.equal(pool.length,mode==='text'?new Set(eligible.map(x=>x.content)).size:eligible.length);
+  const unique=new Set();
+  for(let i=0;i<pool.length;i++){
+    const item=t.drawDiscovery(),question=t.question(item);
+    assert.equal(question.main,mode==='key'?item.key:mode==='text'?item.content:item.title);
+    assert.ok(!unique.has(question.main),'Duplicate question: '+item.key);
+    unique.add(question.main);
+    const [front,back]=t.buildDiscoveryContent(item).split('class="pq-side pq-back" inert aria-hidden="true"');
+    assert.ok(front.includes(escape(question.main)));
+    assert.ok(!front.includes('data-pq-rate')&&!front.includes('psDiscoverCopy'));
+    assert.ok(back.includes('<strong>'+escape(item.key)+'</strong>'));
+    assert.ok(back.includes('<pre tabindex="0">'+escape(item.content)+'</pre>'));
+    for(const alias of eligible.filter(x=>x.content===item.content))assert.ok(back.includes(escape(alias.key)));
+  }
+}
+t.quiz.mode='use';
+const [again,known]=eligible;
+assert.ok(t.rate(again,'again')&&t.rate(known,'known'));
+t.quiz.ratings=t.readRatings();
+assert.equal(t.rating(again),'again');
+assert.equal(t.rating(known),'known');
+assert.ok(!t.scopedPool().includes(known));
+t.state.discoveryKey='';
+assert.equal(t.drawDiscovery().key,again.key,'Start next round with a review');
+t.quiz.scope='again';
+assert.deepEqual([...t.scopedPool()],[again]);
+t.quiz.mode='key';
+assert.equal(t.rating(known),'','Ratings are specific to each direction');
+assert.equal(t.scopedPool().length,0);
+t.quiz.mode='use';
+t.quiz.scope='all';
+assert.equal(t.scopedPool().length,eligible.length);
+t.quiz.ratings.set('use/'+known.key,Date.now()-7*86400000);
+assert.equal(t.rating(known),'','Return to review after one week');
+t.quiz.scope='due';
+for(const item of eligible)t.rate(item,'known');
+t.state.discoveryDeck=[];
+assert.equal(t.drawDiscovery(),undefined);
+assert.match(t.buildDiscoveryContent(undefined),/今日の分は完了/);
+console.log('✓ Prompt quiz: 3 directions, full texts, aliases, review order, storage, expiry, completion');

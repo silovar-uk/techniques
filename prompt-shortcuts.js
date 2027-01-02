@@ -54,37 +54,180 @@
   }
 
 
-  // Random permutation: every prompt gets one turn before any repeats.
+  const QUIZ_KEY = 'techniques:prompt-quiz-v1';
+  const QUIZ_MODES = {
+    use: {label:'用途 → 合言葉', ask:'この用途に合う合言葉は？'},
+    key: {label:'合言葉 → 原文', ask:'どんな指示を出せる？'},
+    text: {label:'原文 → 合言葉', ask:'この原文を呼び出す合言葉は？'}
+  };
+  const WEEK = 7 * 24 * 60 * 60 * 1000;
+  function readRatings(){
+    try {return new Map(JSON.parse(localStorage.getItem(QUIZ_KEY)||'[]'));}
+    catch {return new Map();}
+  }
+  const quiz = {mode:'use',scope:'due',ratings:readRatings(),total:0};
+  const ratingId = item => quiz.mode+'/'+item.key;
+  function rating(item){
+    const value=quiz.ratings.get(ratingId(item));
+    if(value==='again')return 'again';
+    return Number.isFinite(value)&&Date.now()-value<WEEK?'known':'';
+  }
+  function rate(item,grade){
+    quiz.ratings.set(ratingId(item),grade==='known'?Date.now():'again');
+    try {localStorage.setItem(QUIZ_KEY,JSON.stringify([...quiz.ratings]));return true;}
+    catch {return false;}
+  }
   function eligibleDiscoveryItems() {
     return state.items.filter(item=>item.kind==='prompt'&&typeof item.content==='string'&&item.content.trim());
   }
+  function quizPool(){
+    // Identical source text has just one question in reverse, but both keys are valid.
+    const seen=new Set();
+    return eligibleDiscoveryItems().filter(item=>{
+      if(quiz.mode==='text'&&seen.has(item.content))return false;
+      seen.add(item.content);
+      return true;
+    });
+  }
+  function scopedPool(){
+    return quizPool().filter(item=>quiz.scope==='all'||
+      (quiz.scope==='again'?rating(item)==='again':rating(item)!=='known'));
+  }
   function refillDiscoveryDeck() {
-    const keys=eligibleDiscoveryItems().map(item=>item.key);
+    const keys=scopedPool().map(item=>item.key);
     for(let i=keys.length-1;i>0;i--){
       const j=Math.floor(Math.random()*(i+1));
       [keys[i],keys[j]]=[keys[j],keys[i]];
     }
+    // Pop review cards first. Never repeat the last prompt across round boundaries.
+    if(quiz.scope==='due')keys.sort((a,b)=>Number(rating(byKey(a))==='again')-Number(rating(byKey(b))==='again'));
     if(keys.length>1&&keys[keys.length-1]===state.discoveryKey){
-      [keys[0],keys[keys.length-1]]=[keys[keys.length-1],keys[0]];
+      [keys[keys.length-2],keys[keys.length-1]]=[keys[keys.length-1],keys[keys.length-2]];
     }
     state.discoveryDeck=keys;
+    quiz.total=keys.length;
   }
   function drawDiscovery() {
     if(!state.discoveryDeck.length)refillDiscoveryDeck();
-    const key=state.discoveryDeck.pop();
-    state.discoveryKey=key||'';
-    return byKey(key);
+    state.discoveryKey=state.discoveryDeck.pop()||'';
+    return byKey(state.discoveryKey);
   }
   function shortVersion(item) {
     if (!item?.shortContent) return '';
     return '<div class="ps-short-version"><div class="ps-short-head"><strong>60文字以内版 <small>'+[...item.shortContent].length+'文字</small></strong><button type="button" data-ps-copy-short="'+html(item.key)+'">短縮版をコピー</button></div><p>'+html(item.shortContent)+'</p></div>';
   }
+  function question(item){
+    const ask=QUIZ_MODES[quiz.mode].ask;
+    if(quiz.mode==='key')return {ask,main:item.key};
+    if(quiz.mode==='text')return {ask,main:item.content};
+    return {ask,main:item.title,hint:item.summary.split('参考リンク')[0]};
+  }
+  function quizHeader(){
+    const pool=quizPool();
+    const again=pool.filter(item=>rating(item)==='again').length;
+    const due=pool.filter(item=>rating(item)!=='known').length;
+    const scopes={due:'今日の分 '+due,again:'まだ '+again,all:'すべて '+pool.length};
+    return `<div class="pq-options">
+      <div class="pq-modes" role="group" aria-label="出題の向き">
+        ${Object.entries(QUIZ_MODES).map(([mode,info])=>`<button type="button" data-pq-mode="${mode}" aria-pressed="${mode===quiz.mode}">${info.label}</button>`).join('')}
+      </div>
+      <select id="psQuizScope" aria-label="出題範囲">
+        ${Object.entries(scopes).map(([scope,name])=>`<option value="${scope}"${quiz.scope===scope?' selected':''}>${name}</option>`).join('')}
+      </select>
+    </div>`;
+  }
   function buildDiscoveryContent(item) {
-    if(!item)return '';
-    return '<div class="ps-discover-meta"><strong>'+html(item.key)+'</strong><span>'+html(item.intent)+' · '+html(item.role)+'</span></div>'+
-      '<h2 id="psDiscoverTitle">'+html(item.title)+'</h2>'+
-      '<p class="ps-discover-use"><span>こんなときに</span>'+html(item.summary)+'</p>'+
-      '<details class="ps-discover-original" open><summary>登録されたプロンプト原文 <span>'+item.content.length+'文字</span></summary><pre>'+html(item.content)+'</pre></details>'+shortVersion(item);
+    if(!item)return `<div class="pq-empty"><strong>${quiz.scope==='again'?'「まだ」のカードはありません。':'今日の分は完了です。'}</strong>
+      <button type="button" data-pq-all>すべての問題から出題</button></div>`;
+    const q=question(item);
+    const other=eligibleDiscoveryItems().filter(x=>x.key!==item.key&&x.content===item.content);
+    const number=quiz.total-state.discoveryDeck.length;
+    const tag=rating(item);
+    const meta=`<div class="pq-meta"><b>${html(item.intent)}<span> / </span>${html(item.role)}</b>
+      <small>${tag==='again'?'復習中':tag==='known'?'覚えた':''}</small>
+      <span>${number} / ${quiz.total}</span></div>`;
+    return `<article class="pq-stage" aria-label="${number}問目">
+      <div class="pq-turn">
+        <div class="pq-side pq-front">
+          ${meta}
+          <button type="button" class="pq-face" data-pq-flip aria-expanded="false">
+            <span class="pq-ask">${q.ask}</span>
+            <strong class="pq-main pq-${quiz.mode}">${html(q.main)}</strong>
+            ${q.hint?`<span class="pq-hint">${html(q.hint)}</span>`:''}
+          </button>
+          <div class="pq-foot">
+            <button type="button" id="psQuizListen" aria-pressed="false"><span class="pq-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>問題を聞く</span></button>
+            <button type="button" id="psDiscoverNext">次へ</button>
+            <button type="button" data-pq-flip class="pq-primary">答えを見る</button>
+          </div>
+        </div>
+        <div class="pq-side pq-back" inert aria-hidden="true">
+          ${meta}
+          <div class="pq-answer">
+            <button type="button" class="pq-answer-title" data-pq-flip aria-expanded="true">
+              <strong>${html(item.key)}</strong>
+              ${other.length?`<span>同じ原文の合言葉　${other.map(x=>html(x.key)).join('・')}</span>`:''}
+              <b>${html(item.title)}</b>
+            </button>
+            <div class="pq-source"><b>プロンプト原文</b><button type="button" id="psDiscoverCopy">原文をコピー</button></div>
+            <pre tabindex="0">${html(item.content)}</pre>
+            ${shortVersion(item)}
+            <div class="pq-tools">
+              <button type="button" id="psDiscoverFavorite" aria-pressed="false">☆ 保存</button>
+              <button type="button" id="psDiscoverAdd" aria-pressed="false">＋ 組み合わせ</button>
+              <a href="${detailUrl(item.key)}">詳細 ↗</a>
+            </div>
+          </div>
+          <div class="pq-foot">
+            <button type="button" data-pq-flip>問題に戻る</button>
+            <button type="button" data-pq-rate="again">まだ</button>
+            <button type="button" data-pq-rate="known" class="pq-primary">覚えた</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }
+  let reading=null;
+  function stopReading(){
+    if(!reading)return;
+    reading=null;
+    window.speechSynthesis.cancel();
+    const button=$('#psQuizListen');
+    if(!button)return;
+    button.setAttribute('aria-pressed','false');
+    button.lastElementChild.textContent='問題を聞く';
+  }
+  function quizNote(text){
+    const note=$('#psQuizNote');
+    if(note)note.textContent=text;
+  }
+  function readQuestion(item,button){
+    if(reading){stopReading();return;}
+    const error=()=>quizNote('読み上げには日本語の音声を使える端末が必要です。');
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){error();return;}
+    const q=question(item);
+    const voice=new SpeechSynthesisUtterance([q.ask,q.main,q.hint].filter(Boolean).join('。'));
+    voice.lang='ja-JP';
+    voice.rate=0.94;
+    voice.onend=()=>{if(reading===voice)stopReading();};
+    voice.onerror=()=>{if(reading===voice){stopReading();error();}};
+    reading=voice;
+    button.setAttribute('aria-pressed','true');
+    button.lastElementChild.textContent='停止';
+    try {window.speechSynthesis.speak(voice);} catch {stopReading();error();}
+  }
+  function flipDiscovery(){
+    stopReading();
+    const stage=$('.pq-stage');
+    const revealed=stage.classList.toggle('is-revealed');
+    const active=stage.querySelector(revealed?'.pq-back':'.pq-front');
+    const hidden=stage.querySelector(revealed?'.pq-front':'.pq-back');
+    active.removeAttribute('inert');
+    active.removeAttribute('aria-hidden');
+    active.querySelector('.pq-answer,.pq-face').scrollTop=0;
+    active.querySelector('[data-pq-flip]').focus({preventScroll:true});
+    hidden.setAttribute('inert','');
+    hidden.setAttribute('aria-hidden','true');
   }
   function updateDiscoveryActions() {
     const item=byKey(state.discoveryKey);
@@ -103,15 +246,21 @@
       add.setAttribute('aria-label',item.key+(selected?'を組み合わせから外す':'を組み合わせに追加'));
     }
   }
-  function updateDiscovery() {
+  const defaultNote='「まだ」は次の周回で優先。「覚えた」は7日後に再出題。';
+  function updateDiscovery(message='',focus=true) {
+    stopReading();
     const item=byKey(state.discoveryKey);
     const host=$('#psDiscoverContent');
-    if(!host||!item)return;
-    host.innerHTML=buildDiscoveryContent(item);
-    const copyButton=$('#psDiscoverCopy');
-    if(copyButton){copyButton.textContent='原文をコピー ↗';copyButton.classList.remove('is-copied');}
+    host.innerHTML=quizHeader()+buildDiscoveryContent(item);
     updateDiscoveryActions();
-    announce('新しい提案：'+item.key+'、'+item.title);
+    quizNote(message||defaultNote);
+    if(focus)host.querySelector('.pq-face,[data-pq-all]')?.focus({preventScroll:true});
+  }
+  function resetQuiz(scope){
+    quiz.scope=scope;
+    state.discoveryDeck=[];
+    drawDiscovery();
+    updateDiscovery();
   }
 
   function score(item, query) {
@@ -169,7 +318,8 @@
 
   async function copy(value,button,label) {
     if(!value)return;
-    const before=button.textContent;
+    const before=button.dataset.originalLabel||button.textContent;
+    button.dataset.originalLabel=before;
     try {
       if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
       else {
@@ -183,7 +333,7 @@
     } catch(error) {
       button.textContent='コピー失敗';
       announce('コピーに失敗しました。全文表示から選択してコピーしてください。');
-      const pre=button.id==='psDiscoverCopy'?$('#psDiscoverContent pre'):($('#psFullText')||$('#psPreview'));
+      const pre=button.closest('.pq-answer')?(button.hasAttribute('data-ps-copy-short')?$('.pq-answer .ps-short-version p'):$('.pq-answer pre')):($('#psFullText')||$('#psPreview'));
       if(pre){const range=document.createRange();range.selectNodeContents(pre);const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(range);}
     }
   }
@@ -283,6 +433,7 @@
     const bar=$('#psBottomBar');
     if(bar){bar.hidden=!count;bar.querySelector('#psBottomCount').textContent=count+'件を選択中';}
     document.body.classList.toggle('ps-has-stack',count>0);
+    updateDiscoveryActions();
   }
   function showStack() {
     if(!state.selected.length)return;
@@ -291,9 +442,9 @@
   }
 
   function renderList() {
-    document.title='合言葉辞書 — Techniques';
+    document.title='プロンプトクイズ・合言葉辞書 — Techniques';
     const quick=state.items.filter(item=>state.favorites.has(item.key)).slice(0,6);
-    const discovered=byKey(state.discoveryKey)||drawDiscovery();
+    if(!state.discoveryKey)drawDiscovery();
     const filters=INTENTS.map(intent=>{
       const n=intent==='すべて'?state.items.length:state.items.filter(item=>item.intent===intent).length;
       return '<button type="button" data-ps-intent="'+html(intent)+'" aria-pressed="'+(intent===state.intent)+'" class="'+(intent===state.intent?'is-active':'')+'">'+html(intent)+'<span>'+n+'</span></button>';
@@ -302,21 +453,10 @@
     const sorts=SORT_OPTIONS.map(option=>'<option value="'+option.value+'"'+(option.value===state.sort?' selected':'')+'>'+html(option.label)+'</option>').join('');
     $('#app').innerHTML=
       '<section class="pt-page ps-v2" aria-labelledby="psPageTitle">'+
-      '<div class="pt-topline"><a class="pt-back" href="#/prompt-transforms">← Prompt Transform</a><span>SHORTCUTS / '+state.items.length+'</span></div>'+
-      '<header class="ps-v2-hero"><p class="pt-eyebrow">PERSONAL PROMPT INDEX</p><h1 id="psPageTitle">思い出す前に、見つかる。</h1>'+
-      '<p>合言葉でも、やりたいことでも。探してコピー。必要な指示だけ、つなげて使う。</p>'+
-      '<nav class="ps-nav" aria-label="特設ツール切り替え"><a href="#/prompt-transforms">変換パターン</a><span aria-current="page">合言葉辞書</span></nav></header>'+
-
-      '<section id="psDiscovery" class="ps-discover" aria-labelledby="psDiscoverTitle">'+
-      '<div class="ps-discover-top"><span class="ps-discover-kicker">ONE USEFUL PROMPT / いまの一手</span><span>'+eligibleDiscoveryItems().length+'件からランダム提案</span></div>'+
-      '<div id="psDiscoverContent">'+buildDiscoveryContent(discovered)+'</div>'+
-      '<div class="ps-discover-actions"><div class="ps-discover-primary">'+
-      '<button id="psDiscoverCopy" class="ps-discover-copy" type="button">原文をコピー ↗</button>'+
-      '<button id="psDiscoverNext" class="ps-discover-next" type="button" aria-controls="psDiscoverContent">↻ 別の提案</button></div>'+
-      '<div class="ps-discover-secondary">'+
-      '<button id="psDiscoverFavorite" type="button" aria-pressed="false">☆ 保存</button>'+
-      '<button id="psDiscoverAdd" type="button" aria-pressed="false">＋ 組み合わせ</button></div></div>'+
-      '</section>'+
+      '<div class="pt-topline"><a class="pt-back" href="#/prompt-transforms">← 変換パターン</a><button type="button" id="psFindShortcut">合言葉を探す ↓</button></div>'+
+      '<header class="pq-heading"><h1 id="psPageTitle">プロンプトクイズ</h1><span>プロンプト '+eligibleDiscoveryItems().length+'件</span></header>'+
+      '<section id="psDiscovery" aria-label="プロンプトクイズ">'+
+      '<div id="psDiscoverContent"></div><p id="psQuizNote" role="status"></p></section>'+
       '<section class="ps-v2-finder" aria-label="合言葉を探す">'+
       '<label for="psSearch">何をしたい？ 合言葉でも検索できる</label>'+
       '<div class="ps-v2-search"><span aria-hidden="true">⌕</span><input id="psSearch" type="search" placeholder="例：市場調査 / UI / りさりさ" autocomplete="off" value="'+html(state.search)+'" aria-controls="psResults"><kbd>/</kbd></div>'+
@@ -339,12 +479,35 @@
       '<details id="psPreviewDisclosure"><summary>連結した原文を確認 <span>↗</span></summary><pre id="psPreview" tabindex="0"></pre></details>'+
       '<div class="ps-stack-footer"><button id="psStackCopy" class="pt-primary" type="button">まとめてコピー ↗</button><button id="psStackClear" class="pt-secondary" type="button">すべて外す</button></div>'+
       '</section>'+
-      '<p class="ps-v2-footnote">追加No.は登録順の連番で、追加日時ではない。登録された指示の原文は変更しない。文章の自動生成・AIへの送信は行わない。お気に入りの合言葉キーと並び順の設定だけ端末に保存する。</p>'+
+      '<p class="ps-v2-footnote">追加No.は登録順の連番で、追加日時ではない。登録された指示の原文は変更しない。文章の自動生成・AIへの送信は行わない。お気に入り・並び順・クイズの復習記録をこの端末に保存する。</p>'+
       '</section>'+
       '<div id="psBottomBar" class="ps-bottom-bar" hidden><span id="psBottomCount"></span><button id="psBottomReview" type="button">内容を見る</button><button id="psBottomCopy" type="button">まとめてコピー ↗</button></div>';
 
     const root=$('#app');
     root.addEventListener('click',event=>{
+      if(event.target.closest('#psFindShortcut')){
+        $('#psSearch').focus({preventScroll:true});
+        $('.ps-v2-finder').scrollIntoView({block:'start'});
+        return;
+      }
+      const mode=event.target.closest('[data-pq-mode]')?.dataset.pqMode;
+      if(mode){
+        if(quiz.mode!==mode){quiz.mode=mode;resetQuiz(quiz.scope);}
+        return;
+      }
+      if(event.target.closest('[data-pq-all]')){resetQuiz('all');return;}
+      if(event.target.closest('[data-pq-flip]')){flipDiscovery();return;}
+      const listen=event.target.closest('#psQuizListen');
+      if(listen){readQuestion(byKey(state.discoveryKey),listen);return;}
+      const grade=event.target.closest('[data-pq-rate]')?.dataset.pqRate;
+      if(grade){
+        const saved=rate(byKey(state.discoveryKey),grade);
+        drawDiscovery();
+        updateDiscovery(!saved?'この端末には保存できません。今回の練習中のみ記録します。':
+          grade==='again'?'「まだ」に追加しました。次の周回で優先します。':
+          '「覚えた」に記録しました。7日後に「今日の分」に戻ります。');
+        return;
+      }
       if(event.target.closest('#psDiscoverNext')){drawDiscovery();updateDiscovery();return;}
       if(event.target.closest('#psDiscoverCopy')){
         const item=byKey(state.discoveryKey);
@@ -389,6 +552,9 @@
       const detail=event.target.closest('[href^="#/prompt-transforms/shortcuts/"]');
       if(detail)state.listScroll=window.scrollY;
     },{signal:listClickController.signal});
+    $('#psDiscoverContent').addEventListener('change',event=>{
+      if(event.target.id==='psQuizScope')resetQuiz(event.target.value);
+    });
     $('#psSearch').addEventListener('input',event=>{state.search=event.target.value;state.listLimit=14;updateResults();});
     $('#psRole').addEventListener('change',event=>{state.role=event.target.value;state.listLimit=14;updateResults();});
     $('#psSort').addEventListener('change',event=>{
@@ -405,7 +571,7 @@
       const copyBtn=event.target.closest('#psBottomCopy');
       if(copyBtn)copy(combined(),copyBtn,'連結したプロンプト');
     });
-    updateResults();refreshComposer();updateDiscoveryActions();
+    updateResults();refreshComposer();updateDiscovery('',false);
     requestAnimationFrame(()=>{
       window.scrollTo({top:state.listScroll,behavior:'instant'});
       if(state.returnFocus){
@@ -435,6 +601,7 @@
     requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
   }
   async function render(id='') {
+    stopReading();
     listClickController?.abort();
     listClickController=new AbortController();
     const root=$('#app');
@@ -463,6 +630,14 @@
     event.preventDefault();
     location.hash=location.hash===ROOT?'#/prompt-transforms':ROOT;
     return true;
+  }
+  // A route can leave this module entirely while the browser is speaking.
+  if(window.addEventListener){
+    window.addEventListener('pagehide',stopReading);
+    window.addEventListener('hashchange',stopReading);
+    document.addEventListener('click',event=>{
+      if(reading&&event.target.closest('a[href^="#/"]'))stopReading();
+    });
   }
   window.PromptShortcuts={render,onSlash,onEscape};
 })();
